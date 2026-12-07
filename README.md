@@ -60,6 +60,7 @@ sides are compared with the table of Lemma 8.1 (`tau_small`, `g1val_small`).
 | `certificates/` | Finite-base certificate for 256 ≤ n ≤ 55296 (`g1_finite_base_v1.cert`, SHA-256 `34446688…`), the Rust program that produces it and an independent checker |
 | `scripts/emit_base_data.py` | Transcribes the certificate into `G1/Base/Part1.lean`–`Part5.lean` and `G1/FiniteBase.lean` (reproduces the committed files byte for byte). Each table row is quoted as a string; the term elaborator `potential_tree%` in `G1/Certificates` turns it into a `PotentialTree`, and the kernel checks every property of that tree that the proof uses |
 | `scripts/build_from_source.py` | Offline module-by-module build against an existing Mathlib |
+| `scripts/numerics.py` | The numerical statements of Section 8 and Remark 8.2 (value of ρ with a certified interval, the 688 failures of the GSW guess, the comparison with CEG), in exact rational arithmetic; not part of the Lean proof |
 
 ## Building
 
@@ -88,7 +89,7 @@ type A in head 212 and type H in the other heads.
 
 | Paper | Module | Declarations |
 |---|---|---|
-| Lemma 2.1 (`lem:tau-basic`) | `Erdos168/PartI` | `tau_mono`, `tau_jump_le` |
+| Lemma 2.1 (`lem:tau-basic`) | `Erdos168/PartI` | `tau_mono`, `tau_jump_le`, `tau_eq_sum_board` (τ is the sum of its jumps at the 3-smooth numbers, so it has no other jumps), `tau_small` (τ(t) = 0 for t < 3) |
 | Lemma 2.2 (`lem:decomp`) | `Erdos168/PartI` | `task92_component_formula` |
 | Proposition 2.4 (`prop:gsw`) | `Erdos168/PartI` | `tendsto_F_div_rho` |
 | Lemma 3.1 (`lem:gaps`) | `G1/Staircase` (RowDrops)<br>`G1/Columns` (ColumnProfile) | `row_gap`<br>`col_gap` |
