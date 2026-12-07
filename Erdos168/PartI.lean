@@ -745,52 +745,90 @@ private theorem tau_lower_from_packing131 (n cap lower : ℕ)
   exact (not_lt_of_ge ((packing_tau_bound131 n cap P hContain hCap).trans
     (Nat.mul_le_mul_left cap h'))) hMass
 
+/-- On a board of cutoff below `256` every point has `a < 8` and `b < 6`. -/
+private theorem small_coords131 {a b n : ℕ} (h : weight (a,b) ≤ n) (hn : n < 256) :
+    a < 8 ∧ b < 6 := by
+  have h2 : 2^a ≤ n := le_trans (Nat.le_mul_of_pos_right _ (by positivity)) h
+  have h3 : 3^b ≤ n := le_trans (Nat.le_mul_of_pos_left _ (by positivity)) h
+  constructor
+  · by_contra hc
+    have := Nat.pow_le_pow_right (show 0 < 2 by norm_num) (show 8 ≤ a by omega)
+    norm_num at this
+    omega
+  · by_contra hc
+    have := Nat.pow_le_pow_right (show 0 < 3 by norm_num) (show 6 ≤ b by omega)
+    norm_num at this
+    omega
+
+/-- `tau_lower_from_packing131` with the board conditions stated through `weight`, so that a
+numeric check never builds `board n`. -/
+private theorem tau_lower_w131 (n cap lower : ℕ) (P : Finset (Point × ℕ)) (hn : n < 256)
+    (hContain : ∀ c ∈ P, weight (c.1.1+1,c.1.2) ≤ n ∧ weight (c.1.1,c.1.2+1) ≤ n)
+    (hCap : ∀ a < 8, ∀ b < 6, weight (a,b) ≤ n → packingLoad131 P (a,b) ≤ cap)
+    (hMass : cap * (lower - 1) < ∑ c ∈ P, c.2) : lower ≤ tau n := by
+  refine tau_lower_from_packing131 n cap lower P ?_ ?_ hMass
+  · intro c hc q hq
+    obtain ⟨h1,h2⟩ := hContain c hc
+    rw [mem_board_iff]
+    simp only [corner131, Finset.mem_insert, Finset.mem_singleton] at hq
+    rcases hq with rfl|rfl|rfl
+    · refine le_trans ?_ h1
+      unfold weight
+      exact Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by norm_num) (by omega))
+    · exact h1
+    · exact h2
+  · intro q hq
+    rw [mem_board_iff] at hq
+    obtain ⟨ha,hb⟩ := small_coords131 hq hn
+    exact hCap q.1 ha q.2 hb hq
+
 theorem tau_ge_3_131 : 1 ≤ tau 3 :=
-  tau_lower_from_packing131 3 1 1 {((0,0),1)} (by decide) (by decide) (by decide)
+  tau_lower_w131 3 1 1 {((0,0),1)} (by norm_num)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 theorem tau_ge_9_131 : 2 ≤ tau 9 :=
-  tau_lower_from_packing131 9 2 2 {((0,0),1), ((0,1),1), ((1,0),1)}
-    (by decide) (by decide) (by decide)
+  tau_lower_w131 9 2 2 {((0,0),1), ((0,1),1), ((1,0),1)} (by norm_num)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 theorem tau_ge_18_131 : 3 ≤ tau 18 :=
-  tau_lower_from_packing131 18 3 3
-    {((0,0),2), ((0,1),1), ((1,0),1), ((1,1),1), ((2,0),2)}
-    (by decide) (by decide) (by decide)
+  tau_lower_w131 18 3 3
+    {((0,0),2), ((0,1),1), ((1,0),1), ((1,1),1), ((2,0),2)} (by norm_num)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 theorem tau_ge_27_131 : 4 ≤ tau 27 :=
-  tau_lower_from_packing131 27 3 4
-    {((0,0),2), ((0,1),1), ((0,2),2), ((1,0),1), ((1,1),1), ((2,0),2), ((3,0),1)}
-    (by decide) (by decide) (by decide)
+  tau_lower_w131 27 3 4
+    {((0,0),2), ((0,1),1), ((0,2),2), ((1,0),1), ((1,1),1), ((2,0),2), ((3,0),1)} (by norm_num)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 theorem tau_ge_54_131 : 5 ≤ tau 54 :=
-  tau_lower_from_packing131 54 2 5
-    {((0,0),1), ((0,1),1), ((0,2),1), ((1,0),1), ((1,2),1), ((2,0),1), ((2,1),1), ((4,0),2)}
-    (by decide) (by decide) (by decide)
+  tau_lower_w131 54 2 5
+    {((0,0),1), ((0,1),1), ((0,2),1), ((1,0),1), ((1,2),1), ((2,0),1), ((2,1),1), ((4,0),2)} (by norm_num)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 theorem tau_ge_81_131 : 6 ≤ tau 81 :=
-  tau_lower_from_packing131 81 4 6
+  tau_lower_w131 81 4 6
     {((0,0),2), ((0,1),2), ((0,2),2), ((0,3),2), ((1,0),2), ((1,2),2),
-     ((2,0),2), ((2,1),2), ((3,0),1), ((3,1),1), ((4,0),3)}
-    (by decide) (by decide) (by decide)
+     ((2,0),2), ((2,1),2), ((3,0),1), ((3,1),1), ((4,0),3)} (by norm_num)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 theorem tau_ge_108_131 : 7 ≤ tau 108 :=
-  tau_lower_from_packing131 108 8 7
+  tau_lower_w131 108 8 7
     {((0,0),5), ((0,1),3), ((0,2),3), ((0,3),5), ((1,0),3), ((1,1),2), ((1,2),3),
-     ((2,0),5), ((2,1),1), ((2,2),4), ((3,0),3), ((3,1),4), ((4,0),4), ((5,0),4)}
-    (by decide) (by decide) (by decide)
+     ((2,0),5), ((2,1),1), ((2,2),4), ((3,0),3), ((3,1),4), ((4,0),4), ((5,0),4)} (by norm_num)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 theorem tau_ge_192_131 : 8 ≤ tau 192 :=
-  tau_lower_from_packing131 192 8 8
+  tau_lower_w131 192 8 8
     {((0,0),5), ((0,1),3), ((0,2),5), ((0,3),3), ((1,0),3), ((1,1),2), ((1,2),1),
-     ((1,3),4), ((2,0),3), ((2,1),3), ((2,2),4), ((3,0),5), ((4,1),8), ((6,0),8)}
-    (by decide) (by decide) (by decide)
+     ((1,3),4), ((2,0),3), ((2,1),3), ((2,2),4), ((3,0),5), ((4,1),8), ((6,0),8)} (by norm_num)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 theorem tau_ge_243_131 : 9 ≤ tau 243 :=
-  tau_lower_from_packing131 243 10 9
+  tau_lower_w131 243 10 9
     {((0,0),6), ((0,1),4), ((0,2),6), ((0,3),4), ((0,4),6), ((1,0),4), ((1,1),2),
      ((1,2),2), ((1,3),4), ((2,0),5), ((2,1),3), ((2,2),5), ((3,0),5), ((3,2),5),
-     ((4,0),5), ((4,1),5), ((5,0),5), ((6,0),5)}
-    (by decide) (by decide) (by decide)
+     ((4,0),5), ((4,1),5), ((5,0),5), ((6,0),5)} (by norm_num)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 end Erdos168
 
@@ -814,35 +852,60 @@ private theorem tau_upper_checked131 (n bound : ℕ) (Y : Finset Point)
   (tau_le_card_of_cover (isCoverChecked131 n Y hY hcheck)).trans hsize
 
 
+-- The cover checks below are decided as one proposition with nested binders.
+set_option synthInstance.maxSize 2048
+
+private theorem tau_upper_w131 (n bound : ℕ) (Y : Finset Point) (hn : n < 256)
+    (hY : ∀ p ∈ Y, weight p ≤ n)
+    (hcheck : ∀ a < 8, ∀ b < 6, weight (a+1,b) ≤ n ∧ weight (a,b+1) ≤ n →
+      (a,b) ∈ Y ∨ (a+1,b) ∈ Y ∨ (a,b+1) ∈ Y)
+    (hsize : Y.card ≤ bound) : tau n ≤ bound := by
+  refine tau_upper_checked131 n bound Y (fun p hp => mem_board_iff.mpr (hY p hp)) ?_ hsize
+  intro p _ h1 h2
+  rw [mem_board_iff] at h1 h2
+  obtain ⟨ha,-⟩ := small_coords131 h1 hn
+  obtain ⟨-,hb⟩ := small_coords131 h2 hn
+  exact hcheck p.1 (by omega) p.2 (by omega) ⟨h1,h2⟩
+
 private theorem tau_le_2_131 : tau 2 ≤ 0 :=
-  tau_upper_checked131 2 0 ∅ (by decide) (by decide) (by decide)
+  tau_upper_w131 2 0 ∅ (by norm_num)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem tau_le_8_131 : tau 8 ≤ 1 :=
-  tau_upper_checked131 8 1 {(1,0)} (by decide) (by decide) (by decide)
+  tau_upper_w131 8 1 {(1,0)} (by norm_num)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem tau_le_17_131 : tau 17 ≤ 2 :=
-  tau_upper_checked131 17 2 {(0,1), (2,0)} (by decide) (by decide) (by decide)
+  tau_upper_w131 17 2 {(0,1), (2,0)} (by norm_num)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem tau_le_26_131 : tau 26 ≤ 3 :=
-  tau_upper_checked131 26 3 {(0,0), (1,1), (3,0)} (by decide) (by decide) (by decide)
+  tau_upper_w131 26 3 {(0,0), (1,1), (3,0)} (by norm_num)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem tau_le_53_131 : tau 53 ≤ 4 :=
-  tau_upper_checked131 53 4 {(0,2), (1,0), (2,1), (4,0)} (by decide) (by decide) (by decide)
+  tau_upper_w131 53 4 {(0,2), (1,0), (2,1), (4,0)} (by norm_num)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem tau_le_80_131 : tau 80 ≤ 5 :=
-  tau_upper_checked131 80 5 {(0,1), (1,2), (2,0), (3,1), (4,0)} (by decide) (by decide) (by decide)
+  tau_upper_w131 80 5 {(0,1), (1,2), (2,0), (3,1), (4,0)} (by norm_num)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem tau_le_107_131 : tau 107 ≤ 6 :=
-  tau_upper_checked131 107 6 {(0,1), (0,3), (1,2), (2,0), (3,1), (5,0)} (by decide) (by decide) (by decide)
+  tau_upper_w131 107 6 {(0,1), (0,3), (1,2), (2,0), (3,1), (5,0)} (by norm_num)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem tau_le_191_131 : tau 191 ≤ 7 :=
-  tau_upper_checked131 191 7 {(0,2), (1,0), (1,3), (2,1), (3,2), (4,0), (5,1)} (by decide) (by decide) (by decide)
+  tau_upper_w131 191 7 {(0,2), (1,0), (1,3), (2,1), (3,2), (4,0), (5,1)} (by norm_num)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem tau_le_242_131 : tau 242 ≤ 8 :=
-  tau_upper_checked131 242 8 {(0,2), (1,0), (1,3), (2,1), (3,0), (3,2), (4,1), (6,0)} (by decide) (by decide) (by decide)
+  tau_upper_w131 242 8 {(0,2), (1,0), (1,3), (2,1), (3,0), (3,2), (4,1), (6,0)} (by norm_num)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 private theorem tau_le_255_131 : tau 255 ≤ 9 :=
-  tau_upper_checked131 255 9 {(0,2), (1,0), (1,3), (2,1), (3,0), (3,2), (4,1), (6,0), (0,4)} (by decide) (by decide) (by decide)
+  tau_upper_w131 255 9 {(0,2), (1,0), (1,3), (2,1), (3,0), (3,2), (4,1), (6,0), (0,4)} (by norm_num)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 
 set_option maxRecDepth 8192 in
@@ -854,17 +917,86 @@ private theorem count_table131 (n : ℕ) (hn : n < 256) :
   have small : ∀ n : Fin 256, (smallJumps.filter (· ≤ n.val)).length =
        (if n.val < 3 then 0 else if n.val < 9 then 1 else if n.val < 18 then 2 else
         if n.val < 27 then 3 else if n.val < 54 then 4 else if n.val < 81 then 5 else
-        if n.val < 108 then 6 else if n.val < 192 then 7 else if n.val < 243 then 8 else 9) := by decide
+        if n.val < 108 then 6 else if n.val < 192 then 7 else if n.val < 243 then 8 else 9) := by
+    decide +kernel
   exact small ⟨n,hn⟩
 
-set_option maxRecDepth 100000 in
-private theorem g1val_small_fin :
-    ∀ n : Fin 256, g1val n.val = (smallJumps.filter (· ≤ n.val)).length := by
-  decide +kernel
+/-- The `3`-smooth numbers below `256`, and `0`. -/
+private def smooth131 : List ℕ :=
+  [0,1,2,3,4,6,8,9,12,16,18,24,27,32,36,48,54,64,72,81,96,108,128,144,162,192,216,243]
 
-/-- Paper Lemma `lem:small`, for `g`: `g(n) = #{j ∈ smallJumps : j ≤ n}` for `n < 256`. -/
-theorem g1val_small (n : ℕ) (hn : n < 256) : g1val n = (smallJumps.filter (· ≤ n)).length :=
-  g1val_small_fin ⟨n, hn⟩
+/-- The largest element of `l` that is at most `n` (or `0`). -/
+private def floorIn131 (n : ℕ) : List ℕ → ℕ
+  | [] => 0
+  | v :: l => if v ≤ n then max v (floorIn131 n l) else floorIn131 n l
+
+private theorem floorIn_le131 (n : ℕ) (l : List ℕ) : floorIn131 n l ≤ n := by
+  induction l with
+  | nil => exact Nat.zero_le _
+  | cons v l ih =>
+    unfold floorIn131
+    split_ifs with h
+    · exact max_le h ih
+    · exact ih
+
+private theorem le_floorIn131 (n : ℕ) (l : List ℕ) : ∀ v ∈ l, v ≤ n → v ≤ floorIn131 n l := by
+  induction l with
+  | nil => intro v hv; simp at hv
+  | cons w l ih =>
+    intro v hv hvn
+    unfold floorIn131
+    rcases List.mem_cons.mp hv with rfl|hv
+    · rw [if_pos hvn]; exact le_max_left _ _
+    · split_ifs
+      · exact (ih v hv hvn).trans (le_max_right _ _)
+      · exact ih v hv hvn
+
+private theorem floorIn_mem131 (n : ℕ) (l : List ℕ) : floorIn131 n l = 0 ∨ floorIn131 n l ∈ l := by
+  induction l with
+  | nil => exact Or.inl rfl
+  | cons v l ih =>
+    unfold floorIn131
+    split_ifs
+    · rcases max_choice v (floorIn131 n l) with h|h <;> rw [h]
+      · exact Or.inr List.mem_cons_self
+      · exact ih.imp_right (List.mem_cons_of_mem _)
+    · exact ih.imp_right (List.mem_cons_of_mem _)
+
+/-- `g1val n` depends on `n` only through `board n`. -/
+private theorem g1val_congr131 {m n : ℕ} (h : board n = board m) : g1val n = g1val m := by
+  unfold g1val colourCount gamma drop rowLength
+  rw [h]
+
+/-- Paper Lemma `lem:small`, for `g`: `g(n) = #{j ∈ smallJumps : j ≤ n}` for `n < 256`.
+`g1val` is evaluated only at the `28` values of `smooth131`: every other `n < 256` has the
+board of the largest of them below `n`. -/
+theorem g1val_small (n : ℕ) (hn : n < 256) : g1val n = (smallJumps.filter (· ≤ n)).length := by
+  have hsm : ∀ a < 8, ∀ b < 6, weight (a,b) < 256 → weight (a,b) ∈ smooth131 := by
+    decide +kernel
+  have hv : ∀ m ∈ smooth131, g1val m = (smallJumps.filter (· ≤ m)).length := by
+    decide +kernel
+  have hjs : ∀ j ∈ smallJumps, j ∈ smooth131 := by decide +kernel
+  have h0 : (0 : ℕ) ∈ smooth131 := by decide +kernel
+  have hmn := floorIn_le131 n smooth131
+  have hboard : board n = board (floorIn131 n smooth131) := by
+    ext ⟨a,b⟩
+    rw [mem_board_iff, mem_board_iff]
+    constructor
+    · intro hp
+      obtain ⟨ha,hb⟩ := small_coords131 hp hn
+      exact le_floorIn131 n smooth131 _ (hsm a ha b hb (by omega)) hp
+    · intro hp
+      exact hp.trans hmn
+  have hmem : floorIn131 n smooth131 ∈ smooth131 := by
+    rcases floorIn_mem131 n smooth131 with h|h
+    · rw [h]; exact h0
+    · exact h
+  rw [g1val_congr131 hboard, hv _ hmem]
+  congr 1
+  apply List.filter_congr
+  intro j hj
+  simp only [decide_eq_decide]
+  exact ⟨fun h => h.trans hmn, le_floorIn131 n smooth131 j (hjs j hj)⟩
 
 /-- Paper Lemma `lem:small`, for `τ`: `τ(n) = #{j ∈ smallJumps : j ≤ n}` for `n < 256`. -/
 theorem tau_small (n : ℕ) (hn : n < 256) : tau n = (smallJumps.filter (· ≤ n)).length := by
