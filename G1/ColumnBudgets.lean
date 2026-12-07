@@ -32,24 +32,6 @@ theorem column_candidate_difference (n x : ℕ) (hn : 55296<n) (hx : x=1 ∨ x=2
   rcases hx with rfl | rfl | rfl <;> norm_num at h0 h1 h2 ⊢ <;>
     unfold slack g max3 at * <;> omega
 
-theorem selected_two_columns (Y : Finset Point) :
-    (Y.filter (fun p => p.1<2)).card=selectedColumn Y 0+selectedColumn Y 1 := by
-  have hs := Finset.card_filter_add_card_filter_not (s:=Y.filter (fun p => p.1<2)) (fun p => p.1=0)
-  have h0 : (Y.filter (fun p => p.1<2)).filter (fun p => p.1=0)=Y.filter (fun p => p.1=0) := by
-    ext p
-    simp only [Finset.mem_filter]
-    constructor
-    · rintro ⟨⟨hy,_⟩,hz⟩; exact ⟨hy,hz⟩
-    · rintro ⟨hy,hz⟩; exact ⟨⟨hy,by omega⟩,hz⟩
-  have h1 : (Y.filter (fun p => p.1<2)).filter (fun p => ¬ p.1=0)=Y.filter (fun p => p.1=1) := by
-    ext p
-    simp only [Finset.mem_filter]
-    constructor
-    · rintro ⟨⟨hy,hx⟩,hz⟩; exact ⟨hy,by omega⟩
-    · rintro ⟨hy,hz⟩; exact ⟨⟨hy,by omega⟩,by omega⟩
-  rw [h0,h1] at hs
-  exact hs.symm
-
 theorem same_cover_column_budgets {n k : ℕ} {Y : Finset Point}
     (hn : 55296<n) (hY : IsCover (board n) Y) (hcost : Y.card+1=g n)
     (hs : (Y.filter (fun p => p.1<3)).card=k)

@@ -1,4 +1,5 @@
 import G1.DiagonalCounts
+import G1.VerticalBudgetApplication
 
 namespace Erdos168G1
 open Strip

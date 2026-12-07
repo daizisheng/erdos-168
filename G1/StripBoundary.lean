@@ -59,21 +59,21 @@ theorem outside_forced {D Y : Finset Point} (hY : IsCover D Y) (b : ℕ)
 /-- The last ACTUAL crossing is forced by a double cap at equality.
 This statement does not replace or otherwise change the original cover. -/
 theorem double_cap_crossing {D Y : Finset Point} (hY : IsCover D Y) {n : ℕ} (hn : 2≤n)
-    {kind : CapKind} (hk : kind=.H122 ∨ kind=.H221) (hs : HasStripShape D n kind)
+    (hs : HasStripShape D n .H)
     (he : (Y.filter (fun p => p.1<3)).card=n+1) (hout : (3,n-2)∈D) : (3,n-2)∈Y := by
-  have hoff : capOffset kind=1 := by rcases hk with rfl | rfl <;> rfl
-  have he' : (Y.filter (fun p => p.1<3)).card=n+capOffset kind := by omega
+  have hoff : capOffset .H=1 := rfl
+  have he' : (Y.filter (fun p => p.1<3)).card=n+capOffset .H := by omega
   have hsmall0 := strip_small_at hY (by omega : 0<n) hs he' (n-2) (by omega)
   have hsmall1 := strip_small_at hY (by omega : 0<n) hs he' (n-1) (by omega)
   obtain ⟨m,hm⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n≠0)
-  have hshape : HasStripShape D (m+1) kind := by simpa only [hm,Nat.succ_eq_add_one] using hs
-  have hcost : (Y.filter (fun p => p.1<3)).card=m+1+capOffset kind := by omega
-  obtain ⟨hf,hz,hcap⟩ := actual_capped_strip_equality hY m kind hshape hcost
-  have hc := cap_legal_read hY (m+1) (by omega) kind (shape_cap hshape)
+  have hshape : HasStripShape D (m+1) .H := by simpa only [hm,Nat.succ_eq_add_one] using hs
+  have hcost : (Y.filter (fun p => p.1<3)).card=m+1+capOffset .H := by omega
+  obtain ⟨hf,hz,hcap⟩ := actual_capped_strip_equality hY m .H hshape hcost
+  have hc := cap_legal_read hY (m+1) (by omega) .H (shape_cap hshape)
     (fun i hi => shape_full hshape i m hi (by omega))
   simp only [Nat.add_sub_cancel] at hc
   have hsmallm : Small (readMask Y m) := by simpa only [hm,Nat.succ_sub_one] using hsmall1
-  have hend := (normalized_cap_double kind hk _ _ hsmallm hc (by omega)).1
+  have hend := (normalized_cap_double _ _ hsmallm hc (by omega)).1
   have hstep := zero_readRows_at Y 0 m (n-2) hz (by omega)
   simp only [Nat.zero_add] at hstep
   have hm' : n-2+1=m := by omega

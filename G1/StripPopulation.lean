@@ -65,9 +65,9 @@ theorem full_column_card (Y : Finset Point) (n : ℕ) (i : Fin 3) :
 
 theorem cap_column_card (Y : Finset Point) (n : ℕ) (h : TailExhausted Y n) (i : Fin 3) :
     capColumn (readCap Y n) i=(Y.filter (fun p => p.1=i.val ∧ n≤p.2)).card := by
-  have he : ∀ s : ColumnMask 6, ∀ i : Fin 3,
+  have he : ∀ s : ColumnMask 5, ∀ i : Fin 3,
       capColumn ⟨encodeMask s,encodeMask_lt s⟩ i =
-      (Finset.univ.filter (fun j : Fin 6 => (capPos 0 j.val).1=i.val ∧ s j=true)).card := by decide +kernel
+      (Finset.univ.filter (fun j : Fin 5 => (capPos 0 j.val).1=i.val ∧ s j=true)).card := by decide +kernel
   rw [show capColumn (readCap Y n) i=_ from he (fun j => decide (capPos n j.val∈Y)) i]
   apply Finset.card_bij (fun j _ => capPos n j.val)
   · intro j hj

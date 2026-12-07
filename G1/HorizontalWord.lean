@@ -24,7 +24,7 @@ def horizontalWord (Y : Finset Point) (n : ℕ) : List Letter :=
   (readRows (transpose Y) 0 n).map asLetter
 
 theorem normalized_horizontal {D Y : Finset Point} (hY : IsCover D Y)
-    (m : ℕ) (kind : CapKind) (hk : kind=.H212 ∨ kind=.H122 ∨ kind=.H221)
+    (m : ℕ) (kind : CapKind) (hk : kind=.A ∨ kind=.H)
     (hshape : HasStripShape (transpose D) (m+1) kind)
     (heq : (Y.filter (fun p => p.2<3)).card=m+2) :
     ∃ u v : ℕ, u+v=1 ∧
@@ -33,10 +33,10 @@ theorem normalized_horizontal {D Y : Finset Point} (hY : IsCover D Y)
       count .M (horizontalWord Y (m+1))+v=selectedRow Y 1 ∧
       count .R (horizontalWord Y (m+1))=selectedRow Y 2 ∧
       last .R (horizontalWord Y (m+1))≤u ∧ last .L (horizontalWord Y (m+1))≤v ∧
-      ((kind=.H122 ∨ kind=.H221) → u=1 ∧ v=0 ∧ last .L (horizontalWord Y (m+1))=0 ∧
+      (kind=.H → u=1 ∧ v=0 ∧ last .L (horizontalWord Y (m+1))=0 ∧
         last .R (horizontalWord Y (m+1))=0) := by
   have ht := transpose_cover hY
-  have hoff : capOffset kind=1 := by rcases hk with rfl | rfl | rfl <;> rfl
+  have hoff : capOffset kind=1 := by rcases hk with rfl | rfl <;> rfl
   have hcost : ((transpose Y).filter (fun p => p.1<3)).card=m+1+capOffset kind := by
     rw [transpose_column_card,heq,hoff]
   obtain ⟨hf,hz,hc⟩ := actual_capped_strip_equality ht m kind hshape hcost
@@ -63,29 +63,29 @@ theorem normalized_horizontal {D Y : Finset Point} (hY : IsCover D Y)
   refine ⟨capFirst cap,capSecond cap,huv,?_,?_,by omega,by omega,by omega,?_,?_,?_⟩
   · simpa only [horizontalWord,readRows,Nat.zero_add] using normalized_valid _ _ (initial_zero_small _ hf) hz
   · simp only [horizontalWord,List.length_map,readRows_length]
-  · have hb : ∀ kind a c, (kind=.H212 ∨ kind=.H122 ∨ kind=.H221) →
+  · have hb : ∀ kind a c, (kind=.A ∨ kind=.H) →
         Small a → CapLegal kind a c → capCost c=1+phi a →
         (if Words.Letter.R=asLetter a then 1 else 0)≤capFirst (repairCap a c) := by decide +kernel
     have hh := hb kind _ _ hk hsmall hcap (by omega)
     simpa only [horizontalWord,readRows,Nat.zero_add,last_asLetter,last_readRows] using hh
-  · have hb : ∀ kind a c, (kind=.H212 ∨ kind=.H122 ∨ kind=.H221) →
+  · have hb : ∀ kind a c, (kind=.A ∨ kind=.H) →
         Small a → CapLegal kind a c → capCost c=1+phi a →
         (if Words.Letter.L=asLetter a then 1 else 0)≤capSecond (repairCap a c) := by decide +kernel
     have hh := hb kind _ _ hk hsmall hcap (by omega)
     simpa only [horizontalWord,readRows,Nat.zero_add,last_asLetter,last_readRows] using hh
   · intro hkind
-    have hb : ∀ kind a c, (kind=.H122 ∨ kind=.H221) → Small a → CapLegal kind a c →
+    have hb : ∀ kind a c, kind=.H → Small a → CapLegal kind a c →
         capCost c=1+phi a → capFirst (repairCap a c)=1 ∧ capSecond (repairCap a c)=0 ∧
         (if Words.Letter.L=asLetter a then 1 else 0)=0 ∧ (if Words.Letter.R=asLetter a then 1 else 0)=0 := by decide +kernel
     have hh := hb kind _ _ hkind hsmall hcap (by omega)
     simpa only [horizontalWord,readRows,Nat.zero_add,last_asLetter,last_readRows] using hh
 
 theorem horizontal_population_inequalities {D Y : Finset Point} (hY : IsCover D Y)
-    (m : ℕ) (kind : CapKind) (hk : kind=.H212 ∨ kind=.H122 ∨ kind=.H221)
+    (m : ℕ) (kind : CapKind) (hk : kind=.A ∨ kind=.H)
     (hshape : HasStripShape (transpose D) (m+1) kind)
     (heq : (Y.filter (fun p => p.2<3)).card=m+2) :
     selectedRow Y 2≤selectedRow Y 0 ∧ selectedRow Y 0≤selectedRow Y 1+1 ∧
-    ((kind=.H122 ∨ kind=.H221) → selectedRow Y 2<selectedRow Y 0) := by
+    (kind=.H → selectedRow Y 2<selectedRow Y 0) := by
   obtain ⟨u,v,huv,hvalid,hlen,hL,hM,hR,hr,hl,hdouble⟩ := normalized_horizontal hY m kind hk hshape heq
   have hlr := lr_identity _ hvalid
   have hlm := lm_identity _ hvalid

@@ -62,12 +62,6 @@ theorem partial_blocks_decompose {w : List Letter} (h : PartialBlocks w) :
     obtain ⟨u,v,hu,hv,hw⟩ := ih
     exact ⟨R::L::M::u,v,.rlm hu,hv,by simp [hw]⟩
 
-theorem forcing_edges (w : List Letter) (hv : Valid w) :
-    edges L M w+edges M M w+first M w=count M w := by
-  have h1 := lm_edges w hv
-  have h2 := lm_identity w hv
-  omega
-
 theorem count_append (a : Letter) (u v : List Letter) :
     count a (u++v)=count a u+count a v := by
   induction u with
@@ -75,5 +69,4 @@ theorem count_append (a : Letter) (u v : List Letter) :
   | cons b bs ih => simp only [List.cons_append,count,ih]; omega
 
 #print axioms partial_blocks_of_no_ML
-#print axioms forcing_edges
 end Erdos168G1.Words

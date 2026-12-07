@@ -73,11 +73,8 @@ def axisCount (n i : ℕ) : ℕ := ((Finset.range (Nat.log 3 n + 1)).filter (fun
 def g1val (n : ℕ) : ℕ :=
   min (colourCount n 0 - gamma n 0) (min (colourCount n 1 - gamma n 1) (colourCount n 2 - gamma n 2))
 
-/-- The jump points of τ below 256 (task 131). -/
+/-- The jump points of τ below 256 (paper Lemma `lem:small`). -/
 def smallJumps : List ℕ := [3, 9, 18, 27, 54, 81, 108, 192, 243]
-
-/-- The fully explicit cover number: the small table below 256, the G1 value above. -/
-def tauExplicit (n : ℕ) : ℕ := if n < 256 then (smallJumps.filter (· ≤ n)).length else g1val n
 
 end Erdos168
 
@@ -860,7 +857,16 @@ private theorem count_table131 (n : ℕ) (hn : n < 256) :
         if n.val < 108 then 6 else if n.val < 192 then 7 else if n.val < 243 then 8 else 9) := by decide
   exact small ⟨n,hn⟩
 
-/-- Exact minimum cover numbers below 256: `τ(n) = #{j ∈ smallJumps : j ≤ n}`. -/
+set_option maxRecDepth 100000 in
+private theorem g1val_small_fin :
+    ∀ n : Fin 256, g1val n.val = (smallJumps.filter (· ≤ n.val)).length := by
+  decide +kernel
+
+/-- Paper Lemma `lem:small`, for `g`: `g(n) = #{j ∈ smallJumps : j ≤ n}` for `n < 256`. -/
+theorem g1val_small (n : ℕ) (hn : n < 256) : g1val n = (smallJumps.filter (· ≤ n)).length :=
+  g1val_small_fin ⟨n, hn⟩
+
+/-- Paper Lemma `lem:small`, for `τ`: `τ(n) = #{j ∈ smallJumps : j ≤ n}` for `n < 256`. -/
 theorem tau_small (n : ℕ) (hn : n < 256) : tau n = (smallJumps.filter (· ≤ n)).length := by
   rw [count_table131 n hn]
   by_cases h0 : n < 3
@@ -916,19 +922,21 @@ end Erdos168
 
 namespace Erdos168
 
-/-- Part (i) of Erdős #168, fully explicit: assuming G1 (proved in the G1 Lean development),
-`F(N)/N` tends to an explicit series built from colour counts only. -/
+/-- Paper Theorem `thm:G1` for integers, given the induction step and finite base of the
+G1 development for `m ≥ 256`; below `256` it is Lemma `lem:small`. -/
+theorem tau_eq_g1val_of_large (hG1 : ∀ m, 256 ≤ m → tau m = g1val m) (n : ℕ) :
+    tau n = g1val n := by
+  by_cases h : n < 256
+  · rw [tau_small n h, g1val_small n h]
+  · exact hG1 n (by omega)
+
+/-- Paper Theorem `thm:limit`, assuming Theorem `thm:G1` for `m ≥ 256` (proved in the G1
+development): `F(N)/N` tends to an explicit series built from colour counts only. -/
 theorem erdos168_part_i_explicit (hG1 : ∀ m, 256 ≤ m → tau m = g1val m) :
     Filter.Tendsto (fun N : ℕ => (F N / N : ℝ)) Filter.atTop
       (nhds (1 - (1/3 : ℝ) * ∑' p : Point,
-        ((tauExplicit (weight p) : ℝ) - tauExplicit (weight p - 1)) / weight p)) := by
-  have hexplicit (n : ℕ) : tauExplicit n = tau n := by
-    unfold tauExplicit
-    split
-    · rename_i h
-      exact (tau_small n h).symm
-    · rename_i h
-      exact (hG1 n (by omega)).symm
+        ((g1val (weight p) : ℝ) - g1val (weight p - 1)) / weight p)) := by
+  have hexplicit (n : ℕ) : g1val n = tau n := (tau_eq_g1val_of_large hG1 n).symm
   simpa only [hexplicit, rho] using tendsto_F_div_rho
 
 end Erdos168

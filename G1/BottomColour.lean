@@ -4,8 +4,11 @@ import Mathlib.Tactic.SplitIfs
 import Lean.Elab.Tactic.Omega
 
 /-!
-The original bottom-colour matching, as an explicit injection on the
-SAME original cover. No optimality, normalization, or finite sample is used.
+Paper Lemma 4.4 (`lem:bottom`), the bottom-colour inequality `|Y| ≥ N_c − |P⁰_c ∖ Y|`.
+For each point `p = (a,b)` of colour `c` with `b ≥ 1`, the corner `K(a,b-1)` contains `p`
+and two points of the other colours below it; these corners are pairwise disjoint and avoid
+row `0`. `ownerImage` sends `p` to a point of `Y` in its corner (to `p` itself if `p ∈ Y`),
+and is injective on the colour class minus the missed bottom points.
 -/
 namespace Erdos168G1
 
@@ -79,7 +82,7 @@ lemma ownerImage_injective_on_colour {D Y : Finset Point} {c : ℕ} :
     simp only [colour] at hpc hqc <;>
     apply Prod.ext <;> omega
 
-/-- Paper §2, including the unselected bottom-row correction. -/
+/-- Paper Lemma 4.4 (`lem:bottom`): `N_c − |P⁰_c ∖ Y| ≤ |Y|`. -/
 theorem bottom_colour_budget {D Y : Finset Point} (hpair : HasLowerPairs D)
     (hc : IsCover D Y) (c : ℕ) :
     (colourPoints D c).card - (missedBottom D Y c).card ≤ Y.card := by
@@ -97,7 +100,7 @@ theorem bottom_colour_budget {D Y : Finset Point} (hpair : HasLowerPairs D)
   have hsub : missedBottom D Y c ⊆ colourPoints D c := Finset.filter_subset _ _
   simpa only [Finset.card_sdiff_of_subset hsub] using h
 
-/-- Selecting a complete bottom colour costs its whole RAW colour count. -/
+/-- Paper Lemma 4.4, last sentence: if `Y ⊇ P⁰_c` then `N_c ≤ |Y|`. -/
 theorem whole_bottom_colour_budget {D Y : Finset Point} (hpair : HasLowerPairs D)
     (hc : IsCover D Y) (c : ℕ)
     (hbottom : ∀ p ∈ D, p.2 = 0 → colour p = c → p ∈ Y) :

@@ -23,9 +23,9 @@ theorem blockPower_M_mod (q i : ℕ) (hi : i<3*q) (hm : i%3=2) :
   have hh := blockPower_M q (i/3) (by omega)
   simpa only [←he] using hh
 
-theorem periodic_M_forced {n len q : ℕ} {Y : Finset Point} {kind : CapKind}
-    (hY : IsCover (board n) Y) (hlen : 2≤len)
-    (hs : HasStripShape (transpose (board n)) len kind)
+theorem periodic_M_forced {n len q : ℕ} {D Y : Finset Point} {kind : CapKind}
+    (hY : IsCover D Y) (hD : ∀ a, (a,3)∈board n → (a,3)∈D) (hlen : 2≤len)
+    (hs : HasStripShape (transpose D) len kind)
     (he : (Y.filter (fun p => p.2<3)).card=len+capOffset kind)
     (hv : Valid (horizontalWord Y len)) (hl3 : rowLength n 3+2=len)
     (tail : List Words.Letter) (hw : horizontalWord Y len=blockPower q++tail)
@@ -38,12 +38,12 @@ theorem periodic_M_forced {n len q : ℕ} {Y : Finset Point} {kind : CapKind}
     rw [hw,List.getElem?_append_left (by rw [Words.blockPower_length]; exact hi)]
     exact blockPower_M_mod q (a+1) hi (by omega)
   have hh := horizontal_internal_M_forced hY (by omega) hs he hv (a+1)
-    (by omega) (by omega) hm (by simpa only [Nat.add_sub_cancel] using ha)
+    (by omega) (by omega) hm (by simpa only [Nat.add_sub_cancel] using hD a ha)
   simpa only [Nat.add_sub_cancel] using hh
 
-theorem initial_M_periodic_forced {n len q : ℕ} {Y : Finset Point} {kind : CapKind}
-    (hY : IsCover (board n) Y) (hlen : 2≤len)
-    (hs : HasStripShape (transpose (board n)) len kind)
+theorem initial_M_periodic_forced {n len q : ℕ} {D Y : Finset Point} {kind : CapKind}
+    (hY : IsCover D Y) (hD : ∀ a, (a,3)∈board n → (a,3)∈D) (hlen : 2≤len)
+    (hs : HasStripShape (transpose D) len kind)
     (he : (Y.filter (fun p => p.2<3)).card=len+capOffset kind)
     (hv : Valid (horizontalWord Y len)) (hl3 : rowLength n 3+2=len)
     (tail : List Words.Letter) (hw : horizontalWord Y len=.M::(blockPower q++tail))
@@ -56,7 +56,7 @@ theorem initial_M_periodic_forced {n len q : ℕ} {Y : Finset Point} {kind : Cap
     rw [hw,List.getElem?_cons_succ,List.getElem?_append_left (by rw [Words.blockPower_length]; exact hi)]
     exact blockPower_M_mod q a hi hcol
   have hh := horizontal_internal_M_forced hY (by omega) hs he hv (a+1)
-    (by omega) (by omega) hm (by simpa only [Nat.add_sub_cancel] using ha)
+    (by omega) (by omega) hm (by simpa only [Nat.add_sub_cancel] using hD a ha)
   simpa only [Nat.add_sub_cancel] using hh
 
 theorem row3_colour_to_restriction {n c : ℕ} {Y : Finset Point}

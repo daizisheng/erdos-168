@@ -1,4 +1,6 @@
-import G1.MaskCheck
+import G1.ColumnGeometry
+import Mathlib.Data.Fin.Tuple.Basic
+import Mathlib.Tactic.FinCases
 
 namespace Erdos168G1
 

@@ -6,9 +6,7 @@ def capExtra : CapKind → ℕ → ℕ
   | .A, 0 => 2 | .A, 1 => 1
   | .B, 0 => 1
   | .C, 0 => 1 | .C, 1 => 1
-  | .H212, 0 => 3 | .H212, 1 => 1
-  | .H122, 0 => 3 | .H122, 1 => 2
-  | .H221, 0 => 4 | .H221, 1 => 2
+  | .H, 0 => 3 | .H, 1 => 2
   | _, _ => 0
 
 def HasStripShape (D : Finset Point) (n : ℕ) (kind : CapKind) : Prop :=
@@ -29,16 +27,15 @@ theorem shape_tail {D Y : Finset Point} {n : ℕ} {kind : CapKind}
     (hY : Y⊆D) (h : HasStripShape D n kind) : TailExhausted Y n := by
   intro p hp ha hb
   have hx := (h p.1 ha p.2).mp (hY hp)
-  have h0 : capExtra kind 0≤4 := by cases kind <;> decide
+  have h0 : capExtra kind 0≤3 := by cases kind <;> decide
   have h1 : capExtra kind 1≤2 := by cases kind <;> decide
   have h2 : capExtra kind 2=0 := by cases kind <;> rfl
   obtain hpa | hpa | hpa : p.1=0 ∨ p.1=1 ∨ p.1=2 := by omega
   · rw [hpa] at hx
-    obtain hpb | hpb | hpb | hpb : p.2=n ∨ p.2=n+1 ∨ p.2=n+2 ∨ p.2=n+3 := by omega
+    obtain hpb | hpb | hpb : p.2=n ∨ p.2=n+1 ∨ p.2=n+2 := by omega
     · exact ⟨0,Prod.ext (by simpa [capPos] using hpa.symm) (by simpa [capPos] using hpb.symm)⟩
     · exact ⟨2,Prod.ext (by simpa [capPos] using hpa.symm) (by simpa [capPos] using hpb.symm)⟩
     · exact ⟨4,Prod.ext (by simpa [capPos] using hpa.symm) (by simpa [capPos] using hpb.symm)⟩
-    · exact ⟨5,Prod.ext (by simpa [capPos] using hpa.symm) (by simpa [capPos] using hpb.symm)⟩
   · rw [hpa] at hx
     obtain hpb | hpb : p.2=n ∨ p.2=n+1 := by omega
     · exact ⟨1,Prod.ext (by simpa [capPos] using hpa.symm) (by simpa [capPos] using hpb.symm)⟩

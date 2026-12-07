@@ -1,5 +1,7 @@
 import G1.Head212
-import G1.MinimumExchange
+import G1.RowGeometry
+import Mathlib.Data.Finset.Max
+import Mathlib.Data.Finset.Powerset
 
 namespace Erdos168G1
 

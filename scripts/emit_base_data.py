@@ -68,7 +68,6 @@ while i < len(lines):
 #check step{n}_{a}
 ''')
     proof = f'''import G1.BaseData.N{n}
-import G1.MaskCheck
 import G1.TreeCertificate
 namespace Erdos168G1.BaseCases
 open BaseData

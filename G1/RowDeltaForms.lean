@@ -1,5 +1,5 @@
 import G1.RowBudgets
-import G1.HorizontalBudgets
+import G1.BudgetTables
 
 namespace Erdos168G1
 open Strip Budgets

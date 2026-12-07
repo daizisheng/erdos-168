@@ -15,19 +15,11 @@ def ZeroFrom (a : Mask) : List Mask → Prop
   | [] => True
   | b::bs => ZeroStep a b ∧ ZeroFrom b bs
 
-theorem normalize_singleton (a : Mask) (h : Small a) : Singleton (normalizeMask a) := by
-  have hc : ∀ a : Mask, Small a → Singleton (normalizeMask a) := by decide
-  exact hc a h
-
 theorem normalize_step (a b : Mask) (ha : Small a) (h : ZeroStep a b) :
     Words.Step (asLetter a) (asLetter b) := by
   have hc : ∀ a b : Mask, Small a → ZeroStep a b →
       Words.Step (asLetter a) (asLetter b) := by decide
   exact hc a b ha h
-
-theorem normalize_boundary (a : Mask) : bit (normalizeMask a) 2 = bit a 2 := by
-  have hc : ∀ a : Mask, bit (normalizeMask a) 2 = bit a 2 := by decide
-  exact hc a
 
 theorem initial_bit_difference (a : Mask) (h : pop a+phi a=1) (i : Fin 3) :
     bitValue (normalizeMask a) i-bitValue a i = (if i.val=0 then (phi a : ℤ) else 0) := by

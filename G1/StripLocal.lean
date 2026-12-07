@@ -41,42 +41,9 @@ theorem zero_step_small (a b : Mask) (h : Small a) (hs : ZeroStep a b) : Small b
   have h' : ∀ a b : Mask, Small a → ZeroStep a b → Small b := by decide
   exact h' a b h hs
 
-theorem empty_next (b : Mask) (h : ZeroStep 0 b) : b = 3 := by
-  have h' : ∀ b : Mask, ZeroStep 0 b → b = 3 := by decide
-  exact h' b h
-
 theorem double_prev (a : Mask) (h : ZeroStep a 3) : a = 0 := by
   have h' : ∀ a : Mask, ZeroStep a 3 → a = 0 := by decide
   exact h' a h
-
-/-- The exact singleton transition language: L→M; M→L,M,R; R→L. -/
-theorem singleton_language (a b : Mask) (ha : Singleton a) (hb : Singleton b) :
-    Legal a b ↔ (a = 1 ∧ b = 2) ∨ (a = 2) ∨ (a = 4 ∧ b = 1) := by
-  have h' : ∀ a b : Mask, Singleton a → Singleton b →
-      (Legal a b ↔ (a = 1 ∧ b = 2) ∨ (a = 2) ∨ (a = 4 ∧ b = 1)) := by decide
-  exact h' a b ha hb
-
-theorem replace_empty_pair_in (a : Mask) (h : Legal a 0) : Legal a 1 := by
-  have h' : ∀ a : Mask, Legal a 0 → Legal a 1 := by decide
-  exact h' a h
-
-theorem replace_empty_pair_out (b : Mask) (h : Legal 3 b) : Legal 2 b := by
-  have h' : ∀ b : Mask, Legal 3 b → Legal 2 b := by decide
-  exact h' b h
-
-theorem replace_empty_pair_middle : Legal 1 2 := by decide
-
-/-- Column populations and outside-column bits are preserved by 0,LM→L,M. -/
-theorem replace_empty_pair_counts (i : Fin 3) :
-    (if bit 0 i then 1 else 0) + (if bit 3 i then 1 else 0) =
-    (if bit 1 i then 1 else 0) + (if bit 2 i then 1 else 0) := by
-  have h : ∀ i : Fin 3,
-      (if bit 0 i then 1 else 0) + (if bit 3 i then 1 else 0) =
-      (if bit 1 i then 1 else 0) + (if bit 2 i then 1 else 0) := by decide
-  exact h i
-
-theorem replace_empty_pair_boundary :
-    bit 0 2 = bit 1 2 ∧ bit 3 2 = bit 2 2 := by decide
 
 def stepCharge (a b : Mask) : ℤ := (pop b : ℤ) - 1 + phi b - phi a
 def firstCharge (a : Mask) : ℤ := (pop a : ℤ) - 1 + phi a
@@ -133,6 +100,5 @@ theorem full_rows_lower (a : Mask) (bs : List Mask) (h : LegalFrom a bs) :
   have := chargesFrom_nonneg a bs h
   omega
 
-#print axioms singleton_language
 #print axioms full_rows_lower
 end Erdos168G1.Strip

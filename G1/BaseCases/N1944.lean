@@ -1,5 +1,4 @@
 import G1.BaseData.N1944
-import G1.MaskCheck
 import G1.TreeCertificate
 namespace Erdos168G1.BaseCases
 open BaseData

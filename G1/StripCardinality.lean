@@ -63,17 +63,17 @@ theorem readRows_sum (Y : Finset Point) (b n : ℕ) :
     congr 2
     omega
 
-theorem capPos_injective (n : ℕ) : Function.Injective (fun i : Fin 6 => capPos n i.val) := by
+theorem capPos_injective (n : ℕ) : Function.Injective (fun i : Fin 5 => capPos n i.val) := by
   intro i j he
   fin_cases i <;> fin_cases j <;> simp_all [capPos]
 
 def TailExhausted (Y : Finset Point) (n : ℕ) : Prop :=
-  ∀ p∈Y, p.1<3 → n≤p.2 → ∃ i : Fin 6, capPos n i.val=p
+  ∀ p∈Y, p.1<3 → n≤p.2 → ∃ i : Fin 5, capPos n i.val=p
 
 theorem cap_selected_card (Y : Finset Point) (n : ℕ) (h : TailExhausted Y n) :
     capCost (readCap Y n)=(Y.filter (fun p => p.1<3 ∧ n≤p.2)).card := by
-  have ht : ∀ s : ColumnMask 6, capCost ⟨encodeMask s,encodeMask_lt s⟩=maskCost s := by decide +kernel
-  rw [show capCost (readCap Y n)=maskCost (fun i : Fin 6 => decide (capPos n i.val∈Y)) from ht _]
+  have ht : ∀ s : ColumnMask 5, capCost ⟨encodeMask s,encodeMask_lt s⟩=maskCost s := by decide +kernel
+  rw [show capCost (readCap Y n)=maskCost (fun i : Fin 5 => decide (capPos n i.val∈Y)) from ht _]
   unfold maskCost
   apply Finset.card_bij (fun i _ => capPos n i.val)
   · intro i hi

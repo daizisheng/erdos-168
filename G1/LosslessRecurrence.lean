@@ -30,21 +30,13 @@ theorem head121_221_lower_recurrence {n : ℕ} {Y : Finset Point}
   by_contra hbad
   have hstrip : (Y.filter (fun p => p.2<3)).card=rowLength n 2+1 := by omega
   have hrest : (restrictedCover n Y 0 3).card=g (n/27) := by omega
-  obtain ⟨kind,hkind,hshape⟩ := horizontal_shape (by omega : 256≤n)
-  have hk : kind=.H122 ∨ kind=.H221 := by
-    rcases hkind with rfl | hh | hh
-    · have hmem : (1,rowLength n 2+1)∈transpose (board n) := by
-        rw [mem_transpose,board_rows,hl1]
-        omega
-      have hh := (hshape 1 (by decide) (rowLength n 2+1)).mp hmem
-      simp only [capExtra] at hh
-      omega
-    · exact Or.inl hh
-    · exact Or.inr hh
-  have hout : (3,rowLength n 2-2)∈transpose (board n) := by
-    rw [mem_transpose,board_rows,hl3]
+  -- the strip is at equality, so `Y` covers the strip board, of type H (paper §5)
+  have hS := strip_cover_at_equality (by omega) hY hstrip
+  have hshape := shape_H (by omega : 256≤n) (by omega)
+  have hout : (3,rowLength n 2-2)∈transpose (stripBoard n) := by
+    rw [mem_transpose,stripBoard_row (by decide),board_rows,hl3]
     omega
-  have hchosen := double_cap_crossing (transpose_cover hY) (by omega : 2≤rowLength n 2) hk hshape
+  have hchosen := double_cap_crossing (transpose_cover hS) (by omega : 2≤rowLength n 2) hshape
     (by simpa only [transpose_column_card] using hstrip) hout
   rw [mem_transpose] at hchosen
   have hcutrow0 : rowLength (n/27) 0=rowLength n 3 := by

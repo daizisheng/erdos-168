@@ -8,13 +8,6 @@ def repairCap (a : Mask) (c : CapMask) : CapMask :=
 def capColumn (c : CapMask) (i : Fin 3) : ℕ :=
   if i.val=0 then capFirst c else if i.val=1 then capSecond c else 0
 
-theorem repair_cap_legal (kind : CapKind) (a : Mask) (c : CapMask)
-    (ha : Small a) (hc : CapLegal kind a c) (he : capCost c=capOffset kind+phi a) :
-    CapLegal kind (normalizeMask a) (repairCap a c) := by
-  have ht : ∀ kind a c, Small a → CapLegal kind a c → capCost c=capOffset kind+phi a →
-      CapLegal kind (normalizeMask a) (repairCap a c) := by decide +kernel
-  exact ht kind a c ha hc he
-
 theorem repair_cap_cost (kind : CapKind) (a : Mask) (c : CapMask)
     (ha : Small a) (hc : CapLegal kind a c) (he : capCost c=capOffset kind+phi a) :
     capCost (repairCap a c)=capOffset kind := by
@@ -62,12 +55,11 @@ theorem normalized_cap_C (a : Mask) (c : CapMask) (ha : Small a)
       asLetter a=Words.Letter.M := by decide +kernel
   exact ht a c ha hc he
 
-theorem normalized_cap_double (kind : CapKind) (hk : kind=.H122 ∨ kind=.H221)
-    (a : Mask) (c : CapMask) (ha : Small a) (hc : CapLegal kind a c)
+theorem normalized_cap_double (a : Mask) (c : CapMask) (ha : Small a) (hc : CapLegal .H a c)
     (he : capCost c=1+phi a) : asLetter a=Words.Letter.M ∧ c=4 := by
-  have ht : ∀ kind a c, (kind=.H122 ∨ kind=.H221) → Small a → CapLegal kind a c →
+  have ht : ∀ a c, Small a → CapLegal .H a c →
       capCost c=1+phi a → asLetter a=Words.Letter.M ∧ c=4 := by decide +kernel
-  exact ht kind a c hk ha hc he
+  exact ht a c ha hc he
 
 #print axioms normalization_with_cap_columns
 #print axioms normalized_cap_double

@@ -1,5 +1,6 @@
 import G1.LargeStep
-import G1.RealFiniteBase
+import G1.FiniteBase
+import G1.RealCutoff
 
 namespace Erdos168G1
 

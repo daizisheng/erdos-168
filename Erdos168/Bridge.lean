@@ -35,4 +35,27 @@ theorem tau_eq_of_G1At {n : ℕ} (h : Erdos168G1.G1At n) : tau n = g1val n := by
 theorem tau_eq_g1val (m : ℕ) (hm : 256 ≤ m) : tau m = g1val m :=
   tau_eq_of_G1At (Erdos168G1.g1_integer m hm)
 
+/-- Paper Theorem `thm:G1` for every integer cutoff `n ≥ 0`. -/
+theorem tau_eq_g1val_all (n : ℕ) : tau n = g1val n :=
+  tau_eq_g1val_of_large tau_eq_g1val n
+
+/-- G1 in the form of the G1 development, for every integer cutoff `n ≥ 0`. -/
+theorem g1At_all (n : ℕ) : Erdos168G1.G1At n := by
+  obtain ⟨Y, hY, hcard⟩ := tau_attained n
+  refine ⟨⟨Y, hY, ?_⟩, fun Z hZ => ?_⟩
+  · rw [hcard, tau_eq_g1val_all]; rfl
+  · have h := tau_le_card_of_cover (t := n) (Y := Z) hZ
+    rw [tau_eq_g1val_all] at h
+    exact h
+
+/-- Paper Theorem `thm:G1`: for every real `t ≥ 0`, the minimum size of a cover of `D_t`
+is `g(t)`; an optimal cover exists and every cover has at least `g(t)` points. -/
+theorem minimum_corner_cover_real_all (t : ℝ) :
+    (∃ Y, Erdos168G1.IsCover (Erdos168G1.realBoard t) Y ∧ Y.card = Erdos168G1.realG t) ∧
+    ∀ Y, Erdos168G1.IsCover (Erdos168G1.realBoard t) Y → Erdos168G1.realG t ≤ Y.card :=
+  (Erdos168G1.real_iff_integer t).mpr (g1At_all ⌊t⌋₊)
+
 end Erdos168
+
+#print axioms Erdos168.tau_eq_g1val_all
+#print axioms Erdos168.minimum_corner_cover_real_all

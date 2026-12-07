@@ -1,5 +1,5 @@
 import G1.DiagonalMinimum
-import G1.LosslessStrip
+import G1.LosslessRecurrence
 
 namespace Erdos168G1
 

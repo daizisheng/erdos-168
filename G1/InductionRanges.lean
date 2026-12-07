@@ -4,12 +4,12 @@ import G1.ColumnGeometry
 namespace Erdos168G1
 
 def inductionCuts : List Point :=
-  [(1,0),(2,0),(3,0),(0,1),(0,2),(0,3),(0,4),(1,1),(1,4)]
+  [(1,0),(2,0),(3,0),(0,1),(0,2),(0,3),(0,4),(1,4)]
 
 theorem induction_cut_in_range (n : ℕ) (hn : 55296<n) (p : Point)
     (hp : p∈inductionCuts) : 256≤n/(2^p.1*3^p.2) ∧ n/(2^p.1*3^p.2)<n := by
   simp only [inductionCuts,List.mem_cons,List.not_mem_nil,or_false] at hp
-  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     norm_num <;> omega
 
 theorem q11_above_short_recurrence (n : ℕ) (hn : 55296<n) : 6912≤n/6 := by omega

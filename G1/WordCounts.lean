@@ -62,21 +62,6 @@ theorem lm_identity (w : List Letter) (h : Valid w) :
           false_or, true_or, true_and, false_and] at hs <;>
         simp_all [count,last,edges,first] <;> omega
 
-theorem lm_edges (w : List Letter) (h : Valid w) :
-    edges L M w + last L w = count L w := by
-  induction w with
-  | nil => rfl
-  | cons a ws ih =>
-    cases ws with
-    | nil => cases a <;> decide
-    | cons b bs =>
-      have ht := ih h.2
-      have hs := h.1
-      cases a <;> cases b <;>
-        simp only [Step, Letter.noConfusion, and_true, and_false, or_true, or_false,
-          false_or, true_or, true_and, false_and] at hs <;>
-        simp_all [count,last,edges,first] <;> omega
-
 /-- The balance used in paper §§4,8–10 forbids BOTH an initial L and any M→L. -/
 theorem balanced_no_ml (w : List Letter) (h : Valid w)
     (hc : count L w + last R w = count R w) :
